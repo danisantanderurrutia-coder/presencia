@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presencia • Constelación Alma</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-constelacion-alma.svg">
+  <link rel="apple-touch-icon" href="assets/logo-constelacion-alma.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/constelacion.css">
+</head>
+<body class="sky-mode">
+  <!-- Fondo de estrellas vivas -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <!-- HUD ultra-minimalista flotante (sin barras ni pestañas) -->
+  <div class="sky-hud-top">
+    <div class="sky-brand" onclick="constelacionApp.scrollToSky()" title="Volver al Firmamento (Inicio)">
+      <img src="assets/logo-constelacion-alma.svg" alt="Presencia" class="sky-sigil" style="padding:0; border:none;">
+      <div>
+        <div class="sky-title">PRESENCIA</div>
+        <div class="sky-hint" id="sky-hint-text">Constelación Alma</div>
+      </div>
+    </div>
+    <div class="sky-hud-right">
+      <button class="btn-ghost" onclick="constelacionApp.scrollToSky()" title="Subir al Firmamento">✦ Firmamento</button>
+      <span id="header-moon-pill" class="moon-pill">🌙</span>
+      <button class="btn-ghost" onclick="constelacionApp.playBell()" title="Cuenco 432 Hz">🔔</button>
+      <button class="btn-ghost" onclick="constelacionApp.exportBackup()" title="Respaldo JSON">💾</button>
+    </div>
+  </div>
+
+  <!-- EXPERIENCIA UNIFICADA: CAPÍTULO 0 (FIRMAMENTO) + 8 CAPÍTULOS DE GALERÍA FULL-BLEED -->
+  <div id="gallery-stage" class="gallery-stage"></div>
+
+  <!-- SANTUARIO FLOTANTE (se despliega al hacer zoom en una constelación) -->
+  <div id="sanctuary-overlay" class="sanctuary-overlay" aria-hidden="true">
+    <div class="sanctuary-topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="assets/logo-constelacion-alma.svg" alt="Inicio" onclick="constelacionApp.scrollToSky()" title="Volver al Firmamento (Inicio)" style="width:36px; height:36px; cursor:pointer; border-radius:50%; box-shadow:0 0 16px rgba(216,180,103,0.3);">
+        <button class="btn-gold" onclick="constelacionApp.returnToSky()">← Volver al Firmamento</button>
+      </div>
+      <span class="sanctuary-esc-hint">ESC para regresar al cielo</span>
+    </div>
+    <main id="constelacion-main" class="sanctuary-content"></main>
+  </div>
+
+  <div id="constelacion-toast" class="toast-banner"></div>
+
+  <script src="js/vendor/astronomy.browser.min.js"></script>
+  <script src="js/vendor/iau88-constellations.js"></script>
+  <script src="js/data-constelacion.js"></script>
+  <script src="js/meditation-engine.js"></script>
+  <script src="js/planetarium-3d.js"></script>
+  <script src="js/app-constelacion.js"></script>
+</body>
+</html>

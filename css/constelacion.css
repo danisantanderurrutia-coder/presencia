@@ -1,0 +1,1093 @@
+/* ==========================================================================
+   CONSTELACIÓN ALMA — OPCIÓN A: OBSERVATORIO A LA LUZ DE VELA
+   Cristal nocturno ahumado + líneas doradas ultrafinas + manuscrito cálido
+   solo para lectura contemplativa.
+   ========================================================================== */
+
+:root {
+  --sky-0: #04060D;
+  --sky-1: #090E1D;
+  --sky-2: #111930;
+
+  --glass-bg: rgba(11, 16, 30, 0.72);
+  --glass-bg-hover: rgba(18, 25, 45, 0.84);
+  --glass-border: rgba(216, 180, 103, 0.16);
+  --glass-border-strong: rgba(216, 180, 103, 0.42);
+
+  --gold: #D8B467;
+  --gold-soft: #F0D9A0;
+  --gold-glow: rgba(216, 180, 103, 0.22);
+
+  --text-main: #EAE4D9;
+  --text-muted: #9AA5BC;
+  --text-dim: #6C7791;
+
+  /* Manuscrito a la luz de vela (solo bloques de lectura/estudio) */
+  --codex-bg: #F3ECE0;
+  --codex-border: #D9CCB4;
+  --codex-ink: #221D17;
+  --codex-muted: #5A5043;
+
+  --font-title: 'Cinzel', Georgia, serif;
+  --font-prose: 'Cormorant Garamond', Georgia, serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% -10%, #131D3A 0%, var(--sky-1) 45%, var(--sky-0) 100%);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+#starfield-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 22px 80px;
+}
+
+/* Header minimalista de observatorio */
+.celestial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  margin-bottom: 18px;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-sigil {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216,180,103,0.18), rgba(4,6,13,0.9));
+  border: 1px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-soft);
+  font-size: 1.25rem;
+  box-shadow: 0 0 22px var(--gold-glow);
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--gold-soft);
+  letter-spacing: 0.12em;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-family: var(--font-prose);
+  font-size: 1rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.moon-pill {
+  font-size: 0.78rem;
+  color: var(--gold-soft);
+  background: rgba(216, 180, 103, 0.08);
+  border: 1px solid var(--glass-border);
+  padding: 6px 12px;
+  border-radius: 99px;
+}
+
+/* Navegación serena */
+.nav-constellations {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding: 6px;
+  background: rgba(7, 11, 22, 0.65);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+}
+
+.nav-pill {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-pill:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-pill.active {
+  background: rgba(216, 180, 103, 0.14);
+  border-color: var(--glass-border-strong);
+  color: var(--gold-soft);
+}
+
+/* Tarjeta principal: Cristal Nocturno Ahumado */
+.obs-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 26px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+}
+
+.obs-card h2, .obs-card h3, .obs-card h4 {
+  font-family: var(--font-title);
+  color: var(--gold-soft);
+  font-weight: 600;
+  margin-top: 0;
+  letter-spacing: 0.03em;
+}
+
+.obs-prose {
+  font-family: var(--font-prose);
+  font-size: 1.18rem;
+  line-height: 1.72;
+  color: #DDD6C8;
+}
+
+/* Manuscrito iluminado (solo para lectura de ritos/lecciones) */
+.codex-sheet {
+  background: linear-gradient(180deg, var(--codex-bg) 0%, #EAE0CE 100%);
+  color: var(--codex-ink);
+  border: 1px solid var(--codex-border);
+  border-radius: 12px;
+  padding: 24px 26px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.codex-sheet h3, .codex-sheet h4 {
+  font-family: var(--font-title);
+  color: var(--codex-ink);
+  margin-top: 0;
+}
+
+.codex-sheet .codex-prose {
+  font-family: var(--font-prose);
+  font-size: 1.16rem;
+  line-height: 1.72;
+  color: var(--codex-ink);
+}
+
+/* Inputs nocturnos elegantes */
+.obs-input, .obs-textarea, .obs-select {
+  width: 100%;
+  background: rgba(4, 7, 15, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  transition: border-color 0.2s;
+}
+
+.obs-textarea {
+  font-family: var(--font-prose);
+  font-size: 1.12rem;
+  min-height: 92px;
+  resize: vertical;
+}
+
+.obs-input:focus, .obs-textarea:focus, .obs-select:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: rgba(6, 10, 22, 0.9);
+}
+
+/* Botones */
+.btn-gold {
+  background: linear-gradient(135deg, #E3C479 0%, #BD9442 100%);
+  color: #0B0906;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 0.83rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 18px rgba(216, 180, 103, 0.32);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 0.81rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+/* Etiquetas */
+.eyebrow {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(216, 180, 103, 0.1);
+  color: var(--gold-soft);
+  border: 1px solid var(--glass-border);
+}
+
+/* Grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 18px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+/* Timeline estelar */
+.timeline-list {
+  border-left: 1px solid var(--glass-border-strong);
+  padding-left: 22px;
+  margin-left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.timeline-item { position: relative; }
+
+.timeline-item::before {
+  content: "✦";
+  position: absolute;
+  left: -31px;
+  top: 22px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sky-0);
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold);
+}
+
+/* Orbe de Meditación */
+.meditation-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.meditation-orb {
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216,180,103,0.22) 0%, rgba(17,25,48,0.6) 62%, rgba(4,6,13,0.9) 100%);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 50px rgba(216, 180, 103, 0.2), inset 0 0 30px rgba(216, 180, 103, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 3.8s ease-in-out, box-shadow 3.8s ease-in-out;
+  margin: 18px 0 24px;
+}
+
+.meditation-orb.expand {
+  transform: scale(1.13);
+  box-shadow: 0 0 80px rgba(216, 180, 103, 0.38), inset 0 0 40px rgba(216, 180, 103, 0.22);
+}
+
+.meditation-time {
+  font-family: var(--font-title);
+  font-size: 2.3rem;
+  color: var(--gold-soft);
+  letter-spacing: 0.06em;
+}
+
+.meditation-phase {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Tarjeta de Tarot */
+.tarot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(145deg, rgba(24, 34, 62, 0.9), rgba(9, 13, 27, 0.95));
+  color: var(--gold-soft);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+}
+
+.tarot-chip.reversed {
+  border-style: dashed;
+  color: #E2A8A8;
+}
+
+/* Cartas de Tarot visuales (Estética Observatorio Dorado) */
+.tarot-spread-grid {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+.tarot-visual-card {
+  width: 128px;
+  min-height: 196px;
+  background: linear-gradient(160deg, #161F3B 0%, #090E1E 60%, #131B33 100%);
+  border: 1.5px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(216, 180, 103, 0.12);
+  position: relative;
+}
+
+.tarot-visual-card.reversed {
+  border-style: dashed;
+  border-color: #D98A8A;
+}
+
+.tarot-visual-card.reversed .tarot-card-glyph {
+  transform: rotate(180deg);
+}
+
+.tarot-pos-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.tarot-card-glyph {
+  font-size: 2rem;
+  line-height: 1;
+  margin: 8px 0;
+  color: var(--gold-soft);
+  transition: transform 0.3s;
+}
+
+.tarot-card-name {
+  font-family: var(--font-title);
+  font-size: 0.76rem;
+  color: #FFF;
+  line-height: 1.25;
+}
+
+.tarot-card-suit {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.toast-banner {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: rgba(10, 15, 30, 0.94);
+  color: var(--gold-soft);
+  border: 1px solid var(--gold);
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  z-index: 999;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Cuencos Tibetanos Interactivos */
+.bowls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+
+.bowl-btn {
+  background: radial-gradient(circle at 50% 30%, rgba(216, 180, 103, 0.16), rgba(6, 10, 22, 0.85));
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  color: var(--gold-soft);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.bowl-btn:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(216, 180, 103, 0.24);
+  transform: translateY(-2px);
+}
+
+.bowl-btn:active {
+  transform: scale(0.97);
+}
+
+/* Mezclador Ambiental */
+.mixer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mixer-row:last-child { border-bottom: none; }
+
+.mixer-slider {
+  flex: 1;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* Modo Inmersivo */
+.immersive-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: radial-gradient(circle at 50% 45%, rgba(16, 24, 48, 0.96) 0%, rgba(3, 5, 11, 0.99) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+/* ==================== EXPERIENCIA VISUAL CINEMATOGRÁFICA ==================== */
+.section-hero {
+  position: relative;
+  height: 220px;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 22px;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.section-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62) contrast(1.08) saturate(0.95);
+  transition: transform 0.8s ease;
+}
+
+.section-hero:hover img {
+  transform: scale(1.02);
+}
+
+.section-hero-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 24px 28px;
+  background: linear-gradient(to top, rgba(4, 6, 13, 0.96) 0%, rgba(4, 6, 13, 0.42) 55%, rgba(4, 6, 13, 0.12) 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.section-hero h2 {
+  margin: 4px 0 4px;
+  font-family: var(--font-title);
+  font-size: 1.75rem;
+  color: #FFF;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+}
+
+.section-hero p {
+  margin: 0;
+  font-family: var(--font-prose);
+  font-size: 1.08rem;
+  color: #D7D0C4;
+  max-width: 640px;
+}
+
+/* Galería visual de Ritos y Mentores */
+.visual-tile {
+  position: relative;
+  height: 185px;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid var(--glass-border);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.visual-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.visual-tile.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 22px rgba(216, 180, 103, 0.3);
+}
+
+.visual-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.68);
+  transition: transform 0.5s ease;
+}
+
+.visual-tile:hover img {
+  transform: scale(1.06);
+}
+
+.visual-tile-cap {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(4, 6, 13, 0.94) 0%, rgba(4, 6, 13, 0.2) 65%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.visual-tile-cap h4 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.98rem;
+  color: #FFF;
+}
+
+.visual-tile-cap span {
+  font-size: 0.72rem;
+  color: var(--gold-soft);
+}
+
+/* Mapa Estelar Interactivo (Preguntas del Cosmos) */
+.constellation-map {
+  position: relative;
+  height: 310px;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(20, 32, 66, 0.65) 0%, rgba(5, 8, 18, 0.92) 100%);
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.star-node {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.star-node:hover circle {
+  filter: drop-shadow(0 0 12px rgba(240, 217, 160, 0.9));
+}
+
+/* Cartas de Tarot con Flip 3D */
+.tarot-flip-card {
+  width: 136px;
+  height: 210px;
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.tarot-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.tarot-flip-card.flipped .tarot-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.tarot-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 11px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.tarot-back {
+  background: radial-gradient(circle at 50% 40%, #1C274A 0%, #090E1E 80%);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(216, 180, 103, 0.18);
+  justify-content: center;
+  gap: 8px;
+}
+
+.tarot-front {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #161F3B 0%, #090E1E 60%, #131B33 100%);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+
+.tarot-front.reversed {
+  border-style: dashed;
+  border-color: #D98A8A;
+}
+
+.tarot-front.reversed .tarot-card-glyph {
+  transform: rotate(180deg);
+}
+
+/* Estantería visual de Biblioteca */
+.book-cover-card {
+  background: linear-gradient(155deg, rgba(22, 31, 56, 0.85) 0%, rgba(9, 13, 27, 0.94) 100%);
+  border: 1px solid var(--glass-border);
+  border-left: 5px solid var(--gold);
+  border-radius: 10px;
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 155px;
+}
+
+.book-cover-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+}
+
+@media (max-width: 680px) {
+  .section-hero { height: 180px; }
+  .section-hero h2 { font-size: 1.35rem; }
+  .obs-card, .codex-sheet { padding: 18px 16px; }
+  .celestial-header { padding: 14px 16px; }
+}
+
+/* ==================== PARADIGMA STELLARIUM (FIRMAMENTO FULL-SCREEN) ==================== */
+body.sky-mode {
+  overflow: hidden;
+  height: 100vh;
+}
+
+.sky-hud-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 28px;
+  pointer-events: none;
+}
+
+.sky-brand, .sky-hud-right {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sky-brand {
+  cursor: pointer;
+}
+
+.sky-sigil {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: rgba(7, 11, 22, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-soft);
+  box-shadow: 0 0 20px var(--gold-glow);
+}
+
+.sky-title {
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  letter-spacing: 0.16em;
+  color: var(--gold-soft);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+}
+
+.sky-hint {
+  font-family: var(--font-prose);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.sky-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.sky-camera {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  transform-origin: center center;
+}
+
+.sky-camera.zoomed {
+  opacity: 0.22;
+}
+
+#sky-constellations-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.constellation-group {
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.constellation-group .c-line {
+  stroke: rgba(216, 180, 103, 0.32);
+  stroke-width: 1.2;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
+}
+
+.constellation-group .c-star {
+  fill: #EAD29A;
+  transition: r 0.3s ease, fill 0.3s ease, filter 0.3s ease;
+}
+
+.constellation-group .c-label {
+  font-family: var(--font-title);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  fill: rgba(240, 217, 160, 0.82);
+  transition: fill 0.3s ease;
+}
+
+.constellation-group .c-sub {
+  font-family: var(--font-prose);
+  font-style: italic;
+  font-size: 13px;
+  fill: rgba(154, 165, 188, 0.68);
+  transition: fill 0.3s ease;
+}
+
+.constellation-group:hover .c-line {
+  stroke: rgba(245, 215, 130, 0.92);
+  stroke-width: 2;
+}
+
+.constellation-group:hover .c-star {
+  fill: #FFFFFF;
+  filter: drop-shadow(0 0 10px rgba(245, 215, 130, 0.95));
+}
+
+.constellation-group:hover .c-label {
+  fill: #FFFFFF;
+}
+
+.constellation-group:hover .c-sub {
+  fill: var(--gold-soft);
+}
+
+/* Santuario Flotante (Overlay al hacer zoom) */
+.sanctuary-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(4, 6, 13, 0.72);
+  backdrop-filter: blur(18px);
+  overflow-y: auto;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 24px 20px 80px;
+}
+
+.sanctuary-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.sanctuary-topbar {
+  max-width: 1080px;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sanctuary-esc-hint {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sanctuary-content {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Selector de Paradigma (1: Cielo, 2: Templo, 3: Galería) */
+.mode-switcher {
+  display: flex;
+  gap: 4px;
+  background: rgba(7, 11, 22, 0.78);
+  border: 1px solid var(--glass-border);
+  padding: 4px;
+  border-radius: 99px;
+  backdrop-filter: blur(12px);
+}
+
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: rgba(216, 180, 103, 0.2);
+  color: var(--gold-soft);
+}
+
+/* ==================== PARADIGMA 2: TEMPLO INTERACTIVO ==================== */
+.temple-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(ellipse at 50% 35%, #1A1F38 0%, #090C18 65%, #04050B 100%);
+  overflow: hidden;
+}
+
+.temple-hotspot {
+  cursor: pointer;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.temple-hotspot:hover {
+  filter: drop-shadow(0 0 18px rgba(240, 217, 160, 0.85));
+}
+
+.temple-hotspot .t-label {
+  font-family: var(--font-title);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  fill: rgba(240, 217, 160, 0.85);
+}
+
+.temple-hotspot .t-sub {
+  font-family: var(--font-prose);
+  font-style: italic;
+  font-size: 13px;
+  fill: rgba(200, 208, 224, 0.7);
+}
+
+/* ==================== PARADIGMA 3: GALERÍA EDITORIAL FULL-BLEED ==================== */
+.gallery-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.gallery-chapter {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  scroll-snap-align: start;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.gallery-chapter img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55) contrast(1.06);
+  transition: transform 1.2s ease;
+}
+
+.gallery-chapter:hover img {
+  transform: scale(1.03);
+}
+
+.gallery-chapter-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 64px 8vw 72px;
+  background: linear-gradient(to top, rgba(4, 6, 13, 0.94) 0%, rgba(4, 6, 13, 0.35) 55%, transparent 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.gallery-chapter h2 {
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  color: #FFF;
+  margin: 6px 0 10px;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.gallery-chapter p {
+  font-family: var(--font-prose);
+  font-size: 1.3rem;
+  color: #DDD5C7;
+  max-width: 580px;
+  margin: 0;
+}
+
+.gallery-chapter-sky {
+  background: radial-gradient(ellipse at 50% 35%, rgba(18, 28, 56, 0.55) 0%, rgba(4, 6, 13, 0.35) 100%);
+  align-items: center;
+  justify-content: center;
+}
+
+.sky-scroll-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(240, 217, 160, 0.75);
+  background: rgba(4, 6, 13, 0.55);
+  border: 1px solid var(--glass-border);
+  padding: 6px 16px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.chapter-constellation-sigil {
+  position: absolute;
+  top: 86px;
+  right: 6vw;
+  z-index: 3;
+  width: 130px;
+  height: 130px;
+  opacity: 0.72;
+  pointer-events: none;
+}

@@ -160,6 +160,43 @@
 
   const INTERACTIVE_IAU_IDS = new Set(["Cas", "Ari", "Ori", "UMa", "Leo", "Sco", "Lyr", "Cyg"]);
 
+  // 24 constelaciones secundarias más icónicas con nombres claros y verificados en español
+  const CURATED_BG_NAMES = {
+    Cru: "Cruz del Sur",
+    CMa: "Can Mayor",
+    Tau: "Tauro",
+    Gem: "Géminis",
+    Cnc: "Cáncer",
+    Vir: "Virgo",
+    Lib: "Libra",
+    Sgr: "Sagitario",
+    Cap: "Capricornio",
+    Aqr: "Acuario",
+    Psc: "Piscis",
+    Peg: "Pegaso",
+    And: "Andrómeda",
+    Per: "Perseo",
+    Aur: "Auriga",
+    Aql: "Águila",
+    Boo: "Boyero",
+    Cen: "Centauro",
+    UMi: "Osa Menor",
+    Dra: "Dragón",
+    Her: "Hércules",
+    Oph: "Ofiuco",
+    CrB: "Corona Boreal",
+    Car: "Carina"
+  };
+
+  // Color espectral realista según índice B-V de cada estrella
+  function bvToColor(bv) {
+    if (bv < -0.05) return "#B9D6FF"; // Azul-blanco (Rigel, Spica)
+    if (bv < 0.25)  return "#EBF3FF"; // Blanco puro (Sirio, Vega)
+    if (bv < 0.65)  return "#FFF6DF"; // Blanco cálido (Proción, Sol)
+    if (bv < 1.15)  return "#FFE0A8"; // Dorado (Capella, Arturo)
+    return "#FFB885";                 // Ámbar-rojo (Betelgeuse, Antares, Aldebarán)
+  }
+
   // Hora Sidérea Local (LST en horas)
   function getLSTHours(date, lonDeg) {
     const jd = date.getTime() / 86400000 + 2440587.5;
@@ -297,27 +334,46 @@
       const now = new Date();
       const lst = getLSTHours(now, loc.lon);
 
-      // 1. Estrellas de fondo (solo sobre el horizonte)
-      for (let i = 0; i < bgStars.length; i++) {
-        const s = bgStars[i];
-        const { alt, az } = raDecToAltAz(s.ra, s.dec, loc.lat, lst);
-        if (alt < -0.02) continue;
+      // 1. Catálogo real de ~1,200 estrellas visibles a simple vista (magnitud y color B-V reales)
+      const starList = Array.isArray(window.REAL_STARS) ? window.REAL_STARS : [];
+      for (let i = 0; i < starList.length; i++) {
+        const [ra, dec, mag, bv] = starList[i];
+        const { alt, az } = raDecToAltAz(ra, dec, loc.lat, lst);
+        if (alt < -0.01) continue;
         const p = projectLocalVec(altAzToVec3(alt, az));
-        if (!p || p.x < -10 || p.x > w + 10 || p.y < -10 || p.y > h + 10) continue;
-        ctx.globalAlpha = s.alpha * Math.min(1, (alt + 0.1) * 2.5);
-        ctx.fillStyle = s.color;
+        if (!p || p.x < -12 || p.x > w + 12 || p.y < -12 || p.y > h + 12) continue;
+
+        // Brillo físico basado en magnitud visual real (mag -1.5 a 4.75)
+        const norm = Math.max(0, Math.min(1, (4.85 - mag) / 6.2));
+        const r = 0.55 + Math.pow(norm, 1.85) * 3.1;
+        const alpha = Math.min(1, (0.28 + norm * 0.72) * Math.min(1, (alt + 0.08) * 3));
+        const col = bvToColor(bv);
+
+        if (mag < 1.9) {
+          // Halo luminoso suave para estrellas de 1ª y 2ª magnitud (Sirio, Vega, Rigel, Betelgeuse...)
+          ctx.globalAlpha = alpha * 0.28;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = col;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, s.r, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // 2. Las 88 Constelaciones oficiales IAU (d3-celestial, en español, más tenues para aprender)
+      // 2. Constelaciones secundarias icónicas (líneas reales IAU + solo 24 nombres claros en español)
       if (Array.isArray(window.IAU88_LINES)) {
-        ctx.strokeStyle = "rgba(154, 178, 218, 0.16)";
-        ctx.lineWidth = 0.85;
+        ctx.strokeStyle = "rgba(154, 178, 218, 0.17)";
+        ctx.lineWidth = 0.9;
         window.IAU88_LINES.forEach(c => {
-          if (INTERACTIVE_IAU_IDS.has(c.id)) return; // Las 8 interactuables se dibujan en oro abajo
+          if (INTERACTIVE_IAU_IDS.has(c.id)) return;
+          const cleanName = CURATED_BG_NAMES[c.id];
+          if (!cleanName) return; // Solo mostrar constelaciones icónicas y reconocibles
+
           c.segs.forEach(line => {
             let started = false;
             ctx.beginPath();
@@ -344,9 +400,9 @@
               const p = projectLocalVec(altAzToVec3(alt, az));
               if (p && p.x > 0 && p.x < w && p.y > 0 && p.y < h) {
                 ctx.textAlign = "center";
-                ctx.font = "500 9.5px Inter, sans-serif";
-                ctx.fillStyle = "rgba(154, 178, 218, 0.44)";
-                ctx.fillText(meta.name, p.x, p.y);
+                ctx.font = "500 10px Inter, sans-serif";
+                ctx.fillStyle = "rgba(165, 190, 230, 0.52)";
+                ctx.fillText(cleanName, p.x, p.y);
               }
             }
           }

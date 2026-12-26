@@ -486,6 +486,10 @@
             <div class="mixer-row"><span style="font-size:0.84rem; min-width:125px;">🌧️ Lluvia Nocturna</span><input type="range" min="0" max="100" value="${amb.rain}" class="mixer-slider" oninput="meditationEngine.setAmbientLevel('rain', this.value)"></div>
             <div class="mixer-row"><span style="font-size:0.84rem; min-width:125px;">🌬️ Viento / Marrón</span><input type="range" min="0" max="100" value="${amb.wind}" class="mixer-slider" oninput="meditationEngine.setAmbientLevel('wind', this.value)"></div>
             <div class="mixer-row"><span style="font-size:0.84rem; min-width:125px;">🕉️ Drone 108 Hz</span><input type="range" min="0" max="100" value="${amb.drone}" class="mixer-slider" oninput="meditationEngine.setAmbientLevel('drone', this.value)"></div>
+            <div class="mixer-row">
+              <span style="font-size:0.84rem; min-width:125px;">🎵 Handpan (D Kurd)</span>
+              <button class="btn-ghost" style="padding:4px 12px; font-size:0.76rem; ${me.isHandpanPlaying() ? 'border-color:var(--gold);color:var(--gold-soft);' : ''}" onclick="meditationEngine.toggleHandpan(); constelacionApp.setView('meditacion');">${me.isHandpanPlaying() ? '⏸ Pausar Handpan' : '▶ Activar Handpan'}</button>
+            </div>
             <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:0.8rem; color:var(--text-muted);">
               <span>🔔 Campana de intervalo</span>
               <select class="obs-select" style="width:auto; padding:4px 8px; font-size:0.78rem;" onchange="meditationEngine.setIntervalMins(this.value)">

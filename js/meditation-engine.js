@@ -60,6 +60,93 @@
     } catch (e) {}
   }
 
+  // ==================== 1B. HANDPAN GENERATIVO (ESCALA D KURD · 432 Hz) ====================
+  // Escala D Kurd: D3, A3, Bb3, C4, D4, E4, F4, G4, A4 (afinada cálida en 432 Hz)
+  const HANDPAN_NOTES = [144.16, 216.0, 228.84, 256.87, 288.33, 323.63, 342.88, 384.87, 432.0];
+  let handpanPlaying = false;
+  let handpanTimer = null;
+  let handpanVolume = 0.22;
+
+  function playHandpanNote(freq, vol = handpanVolume) {
+    try {
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(vol, now);
+
+      // Eco suave de templo (feedback delay sutil)
+      const delay = ctx.createDelay(0.6);
+      delay.delayTime.setValueAtTime(0.36, now);
+      const fb = ctx.createGain();
+      fb.gain.setValueAtTime(0.28, now);
+      const damp = ctx.createBiquadFilter();
+      damp.type = "lowpass";
+      damp.frequency.setValueAtTime(1600, now);
+
+      master.connect(ctx.destination);
+      master.connect(delay);
+      delay.connect(damp);
+      damp.connect(fb);
+      fb.connect(delay);
+      damp.connect(ctx.destination);
+
+      // Parciales auténticos de Handpan: fundamental + octava (2x) + quinta sobre octava (3x)
+      const partials = [
+        { f: freq, amp: 0.62, dur: 3.4 },
+        { f: freq * 2.0, amp: 0.26, dur: 2.1 },
+        { f: freq * 3.0, amp: 0.09, dur: 1.2 }
+      ];
+
+      partials.forEach(p => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(p.f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(p.amp, now + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + p.dur + 0.08);
+      });
+    } catch (e) {}
+  }
+
+  function scheduleNextHandpan() {
+    if (!handpanPlaying) return;
+    // Patrón meditativo orgánico: alterna el "Ding" grave (D3) con notas suaves de la escala
+    const isDing = Math.random() < 0.28;
+    const freq = isDing ? HANDPAN_NOTES[0] : HANDPAN_NOTES[1 + Math.floor(Math.random() * (HANDPAN_NOTES.length - 1))];
+    playHandpanNote(freq, handpanVolume * (isDing ? 1.05 : (0.7 + Math.random() * 0.3)));
+
+    // Ocasionalmente un arpegio suave de 2 notas
+    if (Math.random() < 0.32) {
+      const f2 = HANDPAN_NOTES[2 + Math.floor(Math.random() * (HANDPAN_NOTES.length - 2))];
+      setTimeout(() => { if (handpanPlaying) playHandpanNote(f2, handpanVolume * 0.6); }, 420);
+    }
+
+    const nextMs = 1400 + Math.random() * 2400;
+    handpanTimer = setTimeout(scheduleNextHandpan, nextMs);
+  }
+
+  function toggleHandpan() {
+    handpanPlaying = !handpanPlaying;
+    if (handpanPlaying) {
+      playHandpanNote(HANDPAN_NOTES[0], handpanVolume);
+      handpanTimer = setTimeout(scheduleNextHandpan, 1600);
+    } else {
+      clearTimeout(handpanTimer);
+    }
+    const btn = document.getElementById("header-handpan-btn");
+    if (btn) {
+      btn.textContent = handpanPlaying ? "🎵 Handpan: ON" : "🎵 Handpan";
+      btn.style.borderColor = handpanPlaying ? "var(--gold)" : "";
+      btn.style.color = handpanPlaying ? "var(--gold-soft)" : "";
+    }
+    return handpanPlaying;
+  }
+
   // ==================== 2. MEZCLADOR AMBIENTAL EN VIVO ====================
   const ambientNodes = {
     rain: { active: false, gain: null, source: null, level: 0 },
@@ -227,6 +314,9 @@
       drone: ambientNodes.drone.level
     }),
     strikeBowl,
+    playHandpanNote,
+    toggleHandpan,
+    isHandpanPlaying: () => handpanPlaying,
     setAmbientLevel,
     stopAllAmbient,
 

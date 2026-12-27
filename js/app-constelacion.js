@@ -32,6 +32,10 @@
       if (raw) {
         const p = JSON.parse(raw);
         p.meditationLogs = p.meditationLogs || [];
+        p.honorPrinciples = p.honorPrinciples || JSON.parse(JSON.stringify(CONSTELACION_DATA.seedHonorPrinciples || []));
+        p.honorChecks = p.honorChecks || {};
+        p.dailyStoicReflections = p.dailyStoicReflections || [];
+        p.stoaSubtab = p.stoaSubtab || "sabiduria";
         return p;
       }
     } catch (e) {}
@@ -42,7 +46,11 @@
       activeQuestionId: "q-sentido",
       activeBookId: null,
       stoicMode: "noche",
+      stoaSubtab: "sabiduria",
       questions: JSON.parse(JSON.stringify(CONSTELACION_DATA.seedQuestions)),
+      honorPrinciples: JSON.parse(JSON.stringify(CONSTELACION_DATA.seedHonorPrinciples || [])),
+      honorChecks: {},
+      dailyStoicReflections: [],
       mentorProgress: {},
       mentorNotes: {},
       riteLogs: [],
@@ -60,8 +68,16 @@
     newQuestion: false,
     medSoundDock: false,
     stoicForm: false,
-    cycleForm: false
+    cycleForm: false,
+    newHonor: false
   };
+  let stoicQuoteOffset = 0;
+
+  function getTodayStoicPrompt() {
+    const list = CONSTELACION_DATA.stoicPrompts || [];
+    const idx = (new Date().getDate() + stoicQuoteOffset) % list.length;
+    return list[idx] || list[0];
+  }
 
   function saveState() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -517,6 +533,9 @@
       ` : ""}
 
       <div class="obs-card">
+        <div style="font-family:var(--font-prose); font-style:italic; font-size:1rem; color:var(--text-muted); margin-bottom:10px; border-left:2px solid var(--gold); padding-left:10px;">
+          "${esc(getTodayStoicPrompt().quote)}" — ${esc(getTodayStoicPrompt().author)}
+        </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <input id="med-note-input" class="obs-input" style="flex:1; min-width:220px;" placeholder="Nota breve post-meditación (opcional)...">
           <button class="btn-gold" onclick="constelacionApp.saveMeditationLog()">Guardar Sesión</button>
@@ -853,27 +872,112 @@
     `;
   }
 
-  // ==================== 7. TERAPIA ESTOICA ====================
+  // ==================== 7. LA STOA: SABIDURÍA ESTOICA, CÓDIGO DE HONOR & EXAMEN ====================
   function renderTerapia() {
-    const p = CONSTELACION_DATA.stoicPrompts[new Date().getDate() % CONSTELACION_DATA.stoicPrompts.length];
+    const p = getTodayStoicPrompt();
+    const sub = state.stoaSubtab || "sabiduria";
     const mode = state.stoicMode || "noche";
-    return `
-      ${renderHero(
-        "assets/stoic_roman_bg.jpg",
-        "🏛️ Pórtico Socrático",
-        "Terapia Estoica & Examen",
-        `"${p.quote}" — ${p.author}`,
-        `
-          <button class="btn-gold" onclick="constelacionApp.toggleUI('stoicForm')">${uiOpen.stoicForm ? '✕ Cerrar' : '✍️ Escribir Examen'}</button>
-          <button class="btn-ghost" onclick="constelacionApp.exportStoicMarkdown()">📄 .md</button>
-        `
-      )}
+    const today = todayIso();
+    const todayChecks = (state.honorChecks && state.honorChecks[today]) || {};
+    const principles = state.honorPrinciples || [];
+    const doneCount = principles.filter(pr => !!todayChecks[pr.id]).length;
 
-      ${uiOpen.stoicForm ? `
+    const subnav = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+        <button class="btn-ghost" style="${sub === 'sabiduria' ? 'border-color:var(--gold);color:var(--gold-soft);background:rgba(216,180,103,0.14);' : ''}" onclick="constelacionApp.setStoaSubtab('sabiduria')">🏛️ Sabiduría & Reflexión</button>
+        <button class="btn-ghost" style="${sub === 'honor' ? 'border-color:var(--gold);color:var(--gold-soft);background:rgba(216,180,103,0.14);' : ''}" onclick="constelacionApp.setStoaSubtab('honor')">👑 Código de Honor (${doneCount}/${principles.length})</button>
+        <button class="btn-ghost" style="${sub === 'examen' ? 'border-color:var(--gold);color:var(--gold-soft);background:rgba(216,180,103,0.14);' : ''}" onclick="constelacionApp.setStoaSubtab('examen')">✍️ Examen Socrático</button>
+      </div>
+    `;
+
+    let bodyHtml = "";
+
+    if (sub === "sabiduria") {
+      bodyHtml = `
         <div class="obs-card">
-          <div style="display:flex; gap:8px; margin-bottom:14px;">
-            <button class="btn-ghost" style="${mode === 'manana' ? 'border-color:var(--gold);color:var(--gold-soft);' : ''}" onclick="constelacionApp.setStoicMode('manana')">🌅 Mañana (Praemeditatio)</button>
-            <button class="btn-ghost" style="${mode === 'noche' ? 'border-color:var(--gold);color:var(--gold-soft);' : ''}" onclick="constelacionApp.setStoicMode('noche')">🌙 Noche (Examen)</button>
+          <div class="codex-sheet" style="margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span style="font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:#8B2635; font-weight:700;">Oráculo Estoico del Día</span>
+              <button onclick="constelacionApp.nextStoicQuote()" style="background:none; border:1px solid #CBBBA0; border-radius:6px; padding:3px 9px; font-size:0.74rem; color:#5A5043; cursor:pointer;">↻ Otra cita</button>
+            </div>
+            <p class="codex-prose" style="font-style:italic; font-size:1.25rem; margin:4px 0 6px;">"${esc(p.quote)}"</p>
+            <div style="font-size:0.84rem; color:#5A5043;">— ${esc(p.author)}</div>
+          </div>
+
+          <span class="eyebrow">Reflexión Breve de Hoy</span>
+          <h3 style="margin:0 0 12px; font-size:1.12rem; color:#FFF;">¿Qué está bajo mi control hoy y qué suelto?</h3>
+          <div class="grid-2" style="gap:10px; margin-bottom:12px;">
+            <textarea id="stoa-control-today" class="obs-textarea" style="min-height:76px;" placeholder="Bajo mi control hoy (mi actitud, mi palabra, mis actos)..."></textarea>
+            <textarea id="stoa-release-today" class="obs-textarea" style="min-height:76px;" placeholder="Lo que suelto con serenidad (lo externo, resultados ajenos)..."></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-gold" onclick="constelacionApp.saveDailyStoicReflection()">Guardar Reflexión</button>
+            <button class="btn-ghost" onclick="constelacionApp.openConstellation('meditacion')">🧘 Llevar al Silencio</button>
+          </div>
+        </div>
+
+        ${(state.dailyStoicReflections || []).length ? `
+          <div class="timeline-list">
+            ${state.dailyStoicReflections.slice(0, 8).map(r => `
+              <div class="timeline-item">
+                <div class="obs-card" style="margin-bottom:0;">
+                  <span class="chip">${esc(r.date)}</span>
+                  <div style="margin-top:8px; font-size:0.88rem; color:#EAE4D9;"><strong>Bajo mi control:</strong> ${esc(r.control)}</div>
+                  <div style="margin-top:4px; font-size:0.88rem; color:var(--text-muted);"><strong>Suelto:</strong> ${esc(r.release)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+      `;
+    } else if (sub === "honor") {
+      bodyHtml = `
+        <div class="obs-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <div>
+              <span class="eyebrow">👑 Brújula de Carácter · ${today}</span>
+              <h3 style="margin:0; color:#FFF;">Principios No Negociables</h3>
+              <div style="font-size:0.82rem; color:var(--text-muted); margin-top:3px;">
+                ${doneCount} de ${principles.length} principios honrados hoy
+              </div>
+            </div>
+            <button class="btn-gold" onclick="constelacionApp.toggleUI('newHonor')">${uiOpen.newHonor ? '✕ Cerrar' : '+ Añadir Principio'}</button>
+          </div>
+
+          ${uiOpen.newHonor ? `
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+              <input id="new-honor-text" class="obs-input" style="flex:1; min-width:220px;" placeholder="Escribe un principio personal de integridad o templanza...">
+              <button class="btn-gold" onclick="constelacionApp.addHonorPrinciple()">Añadir</button>
+            </div>
+          ` : ""}
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            ${principles.length ? principles.map(pr => {
+              const checked = !!todayChecks[pr.id];
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:10px; background:${checked ? 'rgba(216,180,103,0.12)' : 'rgba(255,255,255,0.03)'}; border:1px solid ${checked ? 'var(--gold)' : 'rgba(255,255,255,0.08)'}; transition:all 0.2s;">
+                  <div onclick="constelacionApp.toggleHonorCheck('${pr.id}')" style="display:flex; align-items:center; gap:12px; cursor:pointer; flex:1;">
+                    <span style="width:22px; height:22px; border-radius:50%; border:1.5px solid ${checked ? 'var(--gold)' : 'var(--text-dim)'}; background:${checked ? 'var(--gold)' : 'transparent'}; color:#090D16; display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:700; flex-shrink:0;">
+                      ${checked ? '✓' : ''}
+                    </span>
+                    <span class="obs-prose" style="font-size:1.08rem; color:${checked ? '#FFF4D2' : '#DDD6C8'};">${esc(pr.text)}</span>
+                  </div>
+                  <button class="btn-ghost" style="padding:4px 8px; font-size:0.74rem;" onclick="constelacionApp.deleteHonorPrinciple('${pr.id}')" title="Eliminar principio">✕</button>
+                </div>
+              `;
+            }).join("") : `<div style="color:var(--text-muted); font-size:0.86rem;">Añade tu primer principio no negociable arriba.</div>`}
+          </div>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="obs-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <div style="display:flex; gap:8px;">
+              <button class="btn-ghost" style="${mode === 'manana' ? 'border-color:var(--gold);color:var(--gold-soft);' : ''}" onclick="constelacionApp.setStoicMode('manana')">🌅 Mañana (Praemeditatio)</button>
+              <button class="btn-ghost" style="${mode === 'noche' ? 'border-color:var(--gold);color:var(--gold-soft);' : ''}" onclick="constelacionApp.setStoicMode('noche')">🌙 Noche (Examen)</button>
+            </div>
+            <button class="btn-ghost" onclick="constelacionApp.exportStoicMarkdown()">📄 Exportar .md</button>
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <input id="stoic-event" class="obs-input" placeholder="${mode === 'manana' ? '1. ¿Qué obstáculo podría surgir hoy?' : '1. ¿Qué te inquietó hoy?'}">
@@ -883,21 +987,32 @@
             <div><button class="btn-gold" onclick="constelacionApp.saveStoicEntry()">Consagrar Examen</button></div>
           </div>
         </div>
-      ` : ""}
 
-      <div class="timeline-list">
-        ${state.stoicEntries.length ? state.stoicEntries.map(s => `
-          <div class="timeline-item">
-            <div class="obs-card" style="margin-bottom:0;">
-              <span class="chip">${esc(s.date)} ${s.mode === 'manana' ? '· 🌅 Mañana' : '· 🌙 Noche'}</span>
-              <h4 style="margin:8px 0 6px; color:#FFF;">${esc(s.event)}</h4>
-              <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:4px;"><strong>${s.mode === 'manana' ? 'Respuesta:' : 'Hecho:'}</strong> ${esc(s.fact)}</div>
-              <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:4px;"><strong>Control:</strong> ${esc(s.control)}</div>
-              <div style="font-size:0.86rem; color:var(--gold-soft);"><strong>Compromiso:</strong> ${esc(s.commitment)}</div>
+        <div class="timeline-list">
+          ${state.stoicEntries.length ? state.stoicEntries.map(s => `
+            <div class="timeline-item">
+              <div class="obs-card" style="margin-bottom:0;">
+                <span class="chip">${esc(s.date)} ${s.mode === 'manana' ? '· 🌅 Mañana' : '· 🌙 Noche'}</span>
+                <h4 style="margin:8px 0 6px; color:#FFF;">${esc(s.event)}</h4>
+                <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:4px;"><strong>${s.mode === 'manana' ? 'Respuesta:' : 'Hecho:'}</strong> ${esc(s.fact)}</div>
+                <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:4px;"><strong>Control:</strong> ${esc(s.control)}</div>
+                <div style="font-size:0.86rem; color:var(--gold-soft);"><strong>Compromiso:</strong> ${esc(s.commitment)}</div>
+              </div>
             </div>
-          </div>
-        `).join("") : `<div class="obs-card" style="text-align:center; color:var(--text-muted);">Pregunta guía de hoy: <strong style="color:var(--gold-soft);">${esc(p.prompt)}</strong></div>`}
-      </div>
+          `).join("") : `<div class="obs-card" style="text-align:center; color:var(--text-muted);">Pregunta guía de hoy: <strong style="color:var(--gold-soft);">${esc(p.prompt)}</strong></div>`}
+        </div>
+      `;
+    }
+
+    return `
+      ${renderHero(
+        "assets/stoic_roman_bg.jpg",
+        "🏛️ La Stoa · Carácter & Sabiduría",
+        "Sabiduría Estoica & Código de Honor",
+        "Integridad, palabra propia, dicotomía del control y examen sereno de cada día."
+      )}
+      ${subnav}
+      ${bodyHtml}
     `;
   }
 
@@ -1093,7 +1208,7 @@
       { id: "ritos", img: "assets/banner_ritos_sagrados.jpg", num: "CAPÍTULO IV", title: "Ritos Sagrados", desc: "Navajo Diné, Andino Quechua, Vegetalista Amazónico y Fuego Nuevo." },
       { id: "tarot", img: "assets/banner_astral.jpg", num: "CAPÍTULO V", title: "El Oráculo de Tarot", desc: "Mazo completo de 78 cartas con tiradas en Flip 3D y línea de tiempo simbólica." },
       { id: "ciclos", img: "assets/banner_astral.jpg", num: "CAPÍTULO VI", title: "Observación & Ciclos", desc: "Rueda Natal SVG con aspectos, tránsito solar de hoy y fase lunar en vivo." },
-      { id: "terapia", img: "assets/stoic_roman_bg.jpg", num: "CAPÍTULO VII", title: "Terapia Estoica", desc: "Preparación matutina, examen nocturno socrático y exportación a Markdown." },
+      { id: "terapia", img: "assets/stoic_roman_bg.jpg", num: "CAPÍTULO VII", title: "La Stoa · Carácter & Sabiduría", desc: "Código de Honor diario, Oráculo Estoico, reflexión de control y examen socrático." },
       { id: "biblioteca", img: "assets/banner_lectura.jpg", num: "CAPÍTULO VIII", title: "Biblioteca del Templo", desc: "Estantería contemplativa conectada directamente con tus Preguntas del Cosmos." }
     ];
 
@@ -1166,7 +1281,7 @@
       { id: "ritos", img: "assets/banner_ritos_sagrados.jpg", num: "CAPÍTULO IV", title: "Ritos Sagrados", desc: "Navajo Diné, Andino Quechua, Vegetalista Amazónico y Fuego Nuevo." },
       { id: "tarot", img: "assets/banner_astral.jpg", num: "CAPÍTULO V", title: "El Oráculo de Tarot", desc: "Mazo completo de 78 cartas con tiradas en Flip 3D y línea de tiempo simbólica." },
       { id: "ciclos", img: "assets/banner_astral.jpg", num: "CAPÍTULO VI", title: "Observación & Ciclos", desc: "Rueda Natal SVG con aspectos, tránsito solar de hoy y fase lunar en vivo." },
-      { id: "terapia", img: "assets/stoic_roman_bg.jpg", num: "CAPÍTULO VII", title: "Terapia Estoica", desc: "Preparación matutina, examen nocturno socrático y exportación a Markdown." },
+      { id: "terapia", img: "assets/stoic_roman_bg.jpg", num: "CAPÍTULO VII", title: "La Stoa · Carácter & Sabiduría", desc: "Código de Honor diario, Oráculo Estoico, reflexión de control y examen socrático." },
       { id: "biblioteca", img: "assets/banner_lectura.jpg", num: "CAPÍTULO VIII", title: "Biblioteca del Templo", desc: "Estantería contemplativa conectada directamente con tus Preguntas del Cosmos." }
     ];
 
@@ -1354,6 +1469,60 @@
     },
 
     setStoicMode(mode) { state.stoicMode = mode; saveState(); render(); },
+
+    setStoaSubtab(tab) {
+      state.stoaSubtab = tab;
+      saveState();
+      render();
+    },
+
+    nextStoicQuote() {
+      stoicQuoteOffset++;
+      render();
+    },
+
+    saveDailyStoicReflection() {
+      const control = (document.getElementById("stoa-control-today")?.value || "").trim();
+      const release = (document.getElementById("stoa-release-today")?.value || "").trim();
+      if (!control && !release) return toast("Escribe al menos una reflexión breve.");
+      state.dailyStoicReflections = state.dailyStoicReflections || [];
+      state.dailyStoicReflections.unshift({
+        id: "sr-" + Date.now(),
+        date: todayIso(),
+        control: control || "—",
+        release: release || "—"
+      });
+      saveState();
+      render();
+      toast("🏛️ Reflexión estoica guardada.");
+    },
+
+    addHonorPrinciple() {
+      const text = (document.getElementById("new-honor-text")?.value || "").trim();
+      if (!text) return toast("Escribe un principio primero.");
+      state.honorPrinciples = state.honorPrinciples || [];
+      state.honorPrinciples.push({ id: "h-" + Date.now(), text });
+      uiOpen.newHonor = false;
+      saveState();
+      render();
+      toast("👑 Principio añadido a tu Código de Honor.");
+    },
+
+    toggleHonorCheck(id) {
+      const today = todayIso();
+      state.honorChecks = state.honorChecks || {};
+      state.honorChecks[today] = state.honorChecks[today] || {};
+      state.honorChecks[today][id] = !state.honorChecks[today][id];
+      saveState();
+      render();
+    },
+
+    deleteHonorPrinciple(id) {
+      state.honorPrinciples = (state.honorPrinciples || []).filter(p => p.id !== id);
+      saveState();
+      render();
+      toast("Principio eliminado.");
+    },
 
     saveStoicEntry() {
       const event = (document.getElementById("stoic-event")?.value || "").trim();

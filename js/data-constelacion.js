@@ -78,11 +78,22 @@ const CONSTELACION_DATA = {
     { id: "box", name: "Box Breathing 4·4·4·4", mentor: "Calma Somática", mins: 5, mode: "box", desc: "4s inhala · 4s retén · 4s exhala · 4s vacío. Regulación inmediata del sistema nervioso." }
   ],
 
+  seedHonorPrinciples: [
+    { id: "h-1", text: "Cumplir mi palabra: lo que prometo a otros o a mí mismo, se hace." },
+    { id: "h-2", text: "No reaccionar en caliente: respirar y aplicar la pausa antes de responder." },
+    { id: "h-3", text: "Hablar con verdad limpia, sin exageraciones ni excusas." },
+    { id: "h-4", text: "Sostener la templanza y la sobriedad frente a impulsos momentáneos." },
+    { id: "h-5", text: "Cuidar mi mente y mi cuerpo con disciplina silenciosa cada día." }
+  ],
+
   stoicPrompts: [
     { quote: "No nos perturban las cosas, sino las opiniones que tenemos sobre ellas.", author: "Epícteto", prompt: "¿Qué hecho de hoy estás exagerando con tu interpretación?" },
     { quote: "Si algo externo te causa pena, está en tu mano borrar tu juicio sobre ello.", author: "Marco Aurelio", prompt: "¿Qué puedes soltar ahora mismo porque no depende de ti?" },
     { quote: "Sufrimos más en la imaginación que en la realidad.", author: "Séneca", prompt: "¿Qué escenario futuro temes hoy que todavía no existe?" },
-    { quote: "No gastes más tiempo discutiendo cómo debe ser un buen hombre. Sé uno.", author: "Marco Aurelio", prompt: "¿Qué acción concreta y silenciosa te alinea con tu virtud hoy?" }
+    { quote: "No gastes más tiempo discutiendo cómo debe ser un buen hombre. Sé uno.", author: "Marco Aurelio", prompt: "¿Qué acción concreta y silenciosa te alinea con tu virtud hoy?" },
+    { quote: "La riqueza no consiste en tener grandes posesiones, sino en tener pocas necesidades.", author: "Epícteto", prompt: "¿Qué deseo innecesario puedes soltar hoy para ganar paz?" },
+    { quote: "El mayor remedio para la ira es la dilación.", author: "Séneca", prompt: "¿Dónde te conviene elegir el silencio y la calma antes que el impulso?" },
+    { quote: "La tranquilidad perfecta consiste en el buen orden de la mente, tu propio reino.", author: "Marco Aurelio", prompt: "¿Qué pensamiento desordenado puedes poner en su sitio hoy?" }
   ],
 
   seedQuestions: [

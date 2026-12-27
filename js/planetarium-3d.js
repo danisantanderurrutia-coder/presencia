@@ -44,7 +44,7 @@
       edges: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]]
     },
     {
-      id: "terapia", realName: "LEO", starHighlight: "Regulus · Denebola", sanctuary: "🏛️ Terapia Estoica",
+      id: "terapia", realName: "LEO", starHighlight: "Regulus · Denebola", sanctuary: "🏛️ La Stoa · Carácter & Sabiduría",
       artFile: "assets/constellations/leo.png",
       stars: [[10.14, 11.9], [10.12, 16.8], [10.33, 19.8], [10.28, 23.4], [11.24, 20.5], [11.82, 14.6], [11.24, 15.4]],
       edges: [[0,1],[1,2],[2,3],[2,4],[4,5],[5,6],[6,0]]
